@@ -1,4 +1,5 @@
 ﻿using SQLite;
+using SQLiteNetExtensions.Attributes;
 
 namespace DoneaSorinLab7.Models
 {
@@ -6,10 +7,10 @@ namespace DoneaSorinLab7.Models
     {
         [PrimaryKey, AutoIncrement]
         public int ID { get; set; }
-
         [MaxLength(250), Unique]
-        public string Description { get; set; } = string.Empty;
-
+        public string Description { get; set; }
         public DateTime Date { get; set; }
+        [ForeignKey(typeof(Shop))]
+        public int ShopID { get; set; }
     }
 }

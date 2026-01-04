@@ -10,14 +10,12 @@ public partial class ListPage : ContentPage
 
     async void OnSaveButtonClicked(object sender, EventArgs e)
     {
-        var slist = (ShopList?)BindingContext;
-
-        if (slist != null && !string.IsNullOrWhiteSpace(slist.Description))
-        {
-            slist.Date = DateTime.UtcNow;
-            await App.Database.SaveShopListAsync(slist);
-            await Navigation.PopAsync();
-        }
+        var slist = (ShopList)BindingContext;
+        slist.Date = DateTime.UtcNow;
+        Shop selectedShop = (ShopPicker.SelectedItem as Shop);
+        slist.ShopID = selectedShop.ID;
+        await App.Database.SaveShopListAsync(slist);
+        await Navigation.PopAsync();
     }
 
     async void OnDeleteButtonClicked(object sender, EventArgs e)
@@ -66,11 +64,11 @@ public partial class ListPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-
-        if (BindingContext is ShopList shopl && shopl.ID != 0)
-        {
-
-            listView.ItemsSource = await App.Database.GetListProductsAsync(shopl.ID);
-        }
+        var items = await App.Database.GetShopsAsync();
+        ShopPicker.ItemsSource = (System.Collections.IList)items;
+        ShopPicker.ItemDisplayBinding = new Binding("ShopDetails");
+        var shopl = (ShopList)BindingContext;
+        listView.ItemsSource = await
+        App.Database.GetListProductsAsync(shopl.ID);
     }
 }
